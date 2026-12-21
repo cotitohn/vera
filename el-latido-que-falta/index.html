@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VERA · El latido que falta</title>
+<style>
+:root{
+color-scheme:dark;
+--foreground:#fff6e9;--muted-foreground:#a59fb6;--red:#ff707d;
+--viz-series-1:#8ebaff;--viz-series-2:#ffb64f;--viz-series-3:#6aebca;
+--base:#151222;--raised:#2c263f;--glow:#f6d396;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#2c2142 0%,#100e1a 72%);color:var(--foreground);font:15px/1.35 system-ui,sans-serif;min-height:100vh}
+main{max-width:620px;margin:0 auto;padding:clamp(8px,3vw,25px)}
+header{display:grid;gap:4px;padding-block:8px 16px}
+header span{letter-spacing:.24em;text-transform:uppercase;font-size:.76rem;color:var(--glow);font-weight:bold}
+h1{margin:0;font:normal clamp(24px,5vw,32px)/1.2 Georgia,serif}
+p{margin:0;font-size:.9rem;color:#dbd2e4}
+.btn{border:1px solid #665879;background:var(--raised);color:var(--foreground);min-height:42px;border-radius:12px;padding:8px 13px;font:inherit;font-weight:550;cursor:pointer;touch-action:manipulation}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible{outline:3px solid #87dff4;outline-offset:1px}
+@media(hover:hover){.btn:hover:not(:disabled){border-color:var(--glow)}}
+.btn[aria-pressed=true]:not(.btn-ghost),.btn-primary{background:var(--glow);color:#1b1025;border-color:var(--glow)}
+.btn-ghost{background:transparent;border-color:transparent;color:#ded7f1;font-size:.86rem;padding:5px 7px}
+.viz-tile{min-width:0;padding:0;width:100%;min-height:44px;font-size:1rem}
+.progress{width:100%;height:5px;border-radius:8px;background:var(--raised);overflow:hidden}
+.progress-bar{background:var(--glow);height:100%}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-height:780px){header{padding:0 0 6px}header p{display:none}main #vera-eco,main #vera-eco .ve-layout{gap:7px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>Vera</span><h1>El latido que falta</h1>
+<p>Un golpe y un eco por campana. Seis sonidos en pulsos distintos. En el único hueco, Vera respira.</p></header>
+<div id="vera-eco" lang="es">
+<style>
+#vera-eco{font-variant-numeric:tabular-nums;display:grid;gap:12px;position:relative;container-type:inline-size;--vink:var(--foreground);--v1:color-mix(in srgb,var(--viz-series-2) 70%,var(--vink));--v2:color-mix(in srgb,var(--viz-series-1) 75%,var(--vink));--v3:color-mix(in srgb,var(--viz-series-3) 75%,var(--vink))}
+#vera-eco .ve-layout{display:grid;gap:12px}
+#vera-eco .ve-spread{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+#vera-eco .ve-center{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px;text-align:center}
+#vera-eco .ve-dial{font-size:22px;font-weight:500;letter-spacing:-.6px}
+#vera-eco .ve-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 13px;padding-inline-end:86px}
+#vera-eco .ve-gallery{display:flex;justify-content:space-evenly;text-align:center;gap:4px;padding-block:12px}
+#vera-eco .ve-chime{width:29%;max-width:128px;display:grid;place-items:center;gap:4px}
+#vera-eco .ve-chime svg{width:100%;height:auto}
+#vera-eco .ve-current svg{filter:drop-shadow(0 0 7px currentColor)}
+#vera-eco .ve-one{color:var(--v1)}
+#vera-eco .ve-two{color:var(--v2)}
+#vera-eco .ve-three{color:var(--v3)}
+#vera-eco .ve-row{display:grid;gap:3px}
+#vera-eco .ve-seq{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;gap:3px}
+#vera-eco .ve-ghost{display:grid;place-items:center;min-height:36px;color:var(--muted-foreground);font-size:13px}
+#vera-eco .ve-mark{font-size:16px;color:var(--vink);font-weight:500;text-align:center}
+#vera-eco .ve-label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+#vera-eco .ve-label svg{width:32px;height:32px}
+#vera-eco .ve-arcs{width:100%;height:19px;display:block}
+#vera-eco .ve-feedback{padding:9px 10px;border-radius:10px;background:color-mix(in srgb,var(--vink) 6%,transparent);text-align:center;font-size:13px;line-height:1.4}
+#vera-eco .ve-beat{display:grid;place-items:center;gap:4px;text-align:center}
+#vera-eco .ve-tick{background:color-mix(in srgb,var(--vink) 6%,transparent);width:100%;height:8px;border-radius:10px}
+#vera-eco .ve-beat[data-played] .ve-tick{background:var(--vink)}
+#vera-eco .ve-beat[data-clash] .ve-tick{background:var(--red)}
+#vera-eco .ve-on{color:var(--vink);font-weight:600}
+#vera-eco .ve-small{font-size:12px}
+#vera-eco .ve-sweep{min-height:30px;text-align:center;font-size:17px}
+#vera-eco .ve-footer{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#vera-eco .ve-warn{color:color-mix(in srgb,var(--red) 75%,var(--vink))}
+#vera-eco [hidden]{display:none}
+@container(max-width:365px){#vera-eco .ve-seq{gap:1px}#vera-eco .ve-label{gap:3px}#vera-eco .ve-label svg{width:27px;height:27px}}
+@media(prefers-reduced-motion:no-preference){#vera-eco .ve-current svg{animation:veRing .84s ease-out both;transform-origin:50% 12%}@keyframes veRing{0%{transform:rotate(-10deg)}30%{transform:rotate(7deg)}60%{transform:rotate(-3deg)}100%{transform:rotate(0)}}}
+</style>
+<div id="ve-top" class="ve-head"><span class="ve-dial" id="ve-time">60 s</span><span id="ve-next">VERA · 7 pulsos</span></div>
+<div class="progress" role="progressbar" aria-label="Segundos restantes" aria-valuenow="60" aria-valuemin="0" aria-valuemax="60" id="ve-progress"><div class="progress-bar" id="ve-fill" style="width:100%"></div></div>
+<div class="ve-layout" id="ve-body"></div>
+<div class="ve-footer">
+<button type="button" id="ve-audio" class="btn btn-ghost" aria-pressed="true" data-act="audio">Audio activo</button>
+<button type="button" id="ve-leave" class="btn btn-ghost" data-act="leave" hidden>Salir de ronda</button>
+</div>
+<div class="sr-only" id="ve-say" role="status" aria-live="polite"></div>
+<script>
+(function(){
+const root=document.getElementById("vera-eco");
+const el=id=>root.querySelector("#ve-"+id);
+const board=el("body");
+const names=["Sol","Luna","Ojo"];
+const colors=["ve-one","ve-two","ve-three"];
+const levels=[
+ {slots:[[2,4,6],[3,5,7],[2,3,4]],delta:[1,-2,3]},
+ {slots:[[4,5,6],[2,4,6],[1,3,4]],delta:[-3,1,3]}
+];
+const nums=[1,2,3,4,5,6,7];
+const icons=[
+ '<circle cx="50" cy="52" r="7"/><path d="M50 39v3m0 20v3m-13-13h3m20 0h3M41 43l2 2m14 14 2 2M41 61l2-2m14-14 2-2"/>',
+ '<path d="M54 41a12 12 0 1 0 8 17c-13 2-17-10-8-17Z"/>',
+ '<path d="M35 52q15-19 30 0-15 19-30 0Z"/><circle cx="50" cy="52" r="5"/>'
+];
+function bell(i,active){
+ return '<svg viewBox="0 0 100 100" class="'+colors[i]+'" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"><g opacity="'+(active?1:.4)+'"><path d="M50 1v9M12 56q-4 8 0 16m76-16q4 8 0 16M6 51q-6 14 0 26m88-26q6 14 0 26" stroke-width="1.2"/><circle cx="50" cy="16" r="6"/></g><path d="M18 74c9-8 8-21 10-33 4-26 40-26 44 0 2 12 1 25 10 33l2 6H16Z" fill="currentColor" fill-opacity="'+(active ? .24 : .07)+'"/><path d="M32 34q18-5 36 0M21 71h58M43 81a7 7 0 0 0 14 0"/>'+icons[i]+'</svg>';
+}
+function gallery(playing=[]){
+ return '<div class="ve-gallery">'+names.map((name,i)=>'<div class="ve-chime '+(playing.includes(i)?"ve-current":"")+'">'+bell(i,playing.includes(i))+'<span>'+name+'</span></div>').join("")+'</div>';
+}
+function button(act,label,kind="",extra=""){
+ return '<button type="button" class="btn '+kind+'" data-act="'+act+'" '+extra+'>'+label+'</button>';
+}
+function pressed(v){return ' aria-pressed="'+v+'"'}
+function announce(t){el("say").textContent=t}
+let mode="solo",level=0,audioOn=true,ctx=null;
+let phase="home",seat="alma",cover=false,hit=[0,0,0],breath=0,shared=[false,false,false],sent=false;
+let started=0,passAt=0,lastBeat=-1,feedback="",won=false,tip=false,interval=null;
+const now=()=>performance.now()/1000;
+function setSound(){
+ el("audio").setAttribute("aria-pressed",String(audioOn));
+ el("audio").textContent=audioOn?"Audio activo":"Audio apagado";
+}
+function soundReady(){
+ if(!audioOn)return;
+ try{
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)throw new Error();
+ if(!ctx)ctx=new AC();
+ if(ctx.state==="suspended")ctx.resume().catch(()=>{});
+ }catch(e){audioOn=false;setSound()}
+}
+function tone(hz,duration,volume,reverse=false,delay=0){
+ if(!audioOn||!ctx||ctx.state!=="running")return;
+ try{
+ const node=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay;
+ node.type="sine";node.frequency.value=hz;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+(reverse ? .6 : .035)*duration);
+ g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ node.connect(g);g.connect(ctx.destination);node.start(t);node.stop(t+duration+.01);
+ }catch(e){}
+}
+function ring(i,echo=false){
+ const hz=[523.25,329.63,392][i];
+ tone(hz,.86,echo ? .09 : .14,echo);tone(hz*2.01,.6,.035,echo);
+}
+function time(t,label){
+ const left=Math.max(0,Math.min(60,60-t)),sec=Math.ceil(left);
+ el("time").textContent=sec+" s";
+ el("next").textContent=label;
+ el("next").classList.toggle("ve-warn",phase==="fix"&&t>=50);
+ el("fill").style.width=(left/60*100)+"%";el("progress").setAttribute("aria-valuenow",sec);
+}
+function home(){
+ clearInterval(interval);phase="home";cover=false;feedback="";tip=false;
+ el("leave").hidden=true;setSound();time(0,"VERA · 7 pulsos");
+ board.innerHTML=gallery()+
+ '<div class="ve-center" role="group" aria-label="Modo">'+button("solo","Solitario","",pressed(mode==="solo"))+button("duo","Dúo local","",pressed(mode==="duo"))+'</div>'+
+ '<div class="ve-center" role="group" aria-label="Ronda">'+[0,1].map(i=>button("level"+i,"Ronda "+(i+1),"",pressed(level===i))).join("")+'</div>'+
+ '<div class="ve-feedback">'+(mode==="solo"?"Sos Alma. El bot te dice dónde cae cada eco.":"Empieza Alma. Pasen la pantalla sin mostrar sus pistas.")+'<br>Un golpe y un eco por campana. Reservá el único pulso libre. Evitá que dos sonidos se pisen.</div>'+
+ '<div class="ve-center">'+button("start","Empezar · 60 s","btn-primary")+'</div>';
+}
+function begin(){
+ clearInterval(interval);seat="alma";phase="plan";hit=[0,0,0];breath=0;sent=false;shared=[false,false,false];feedback="";lastBeat=-1;tip=false;cover=false;won=false;
+ el("leave").hidden=false;started=now();edit();tick();interval=setInterval(tick,70);
+}
+function events(p){
+ const out=[];
+ hit.forEach((g,i)=>{
+ if(g===p)out.push({i,kind:"golpe"});
+ if(g&&g+levels[level].delta[i]===p)out.push({i,kind:"eco"});
+ });
+ if(breath===p)out.push({i:-1,kind:"aire"});
+ return out;
+}
+function full(){return hit.every(Boolean)&&breath!==0}
+function error(){
+ const clash=nums.find(n=>events(n).length>1);
+ if(clash){
+ const who=events(clash).map(v=>v.i===-1?"aire":v.kind+" de "+names[v.i]);
+ return "Choque en el "+clash+" · "+who.join(" y ")+".";
+ }
+ if(!hit.every(Boolean))return "Falta marcar al menos una campana.";
+ if(!breath)return "Falta reservar la respiración.";
+ return "";
+}
+function arc(g,e,i){
+ if(!g)return '<div class="ve-arcs" aria-hidden="true"></div>';
+ const a=(g-.5)*100,b=(e-.5)*100;
+ return '<svg class="ve-arcs '+colors[i]+'" aria-hidden="true" viewBox="0 0 700 20" preserveAspectRatio="none"><path d="M'+a+' 2 Q'+a+' 15 '+(a+b)/2+' 15 T'+b+' 2" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/><path d="M'+a+' 0V7M'+(b-7)+' 8L'+b+' 2L'+(b+7)+' 8" fill="none" stroke="currentColor" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>';
+}
+function row(name,i){
+ const solo=mode==="solo",mind=seat==="mente",lvl=levels[level],g=hit[i],d=lvl.delta[i],e=g?g+d:0;
+ const show=solo||mind||shared[i];
+ const label=mind?(Math.abs(d)+(d<0?" antes":" después")):(g&&show?(solo?"Bot · ":"Mente · ")+g+" → "+e:(g?"Golpe "+g:""));
+ let msg="";
+ if(mind&&sent)msg="Alma · "+lvl.slots[i].join(" / ");
+ if(mind&&g)msg+=(msg?" · ":"")+g+" → "+e;
+ let cells=nums.map(n=>{
+ if(!mind&&lvl.slots[i].includes(n)){
+ return button("hit-"+i+"-"+n,String(n),"viz-tile",pressed(n===g)+' aria-label="'+name+', golpe '+n+'"');
+ }
+ const tag=mind&&g===n?"● "+n:(mind&&e===n?"◇ "+n:"");
+ return '<span class="'+(tag?"ve-mark":"ve-ghost")+'">'+(tag||n)+'</span>';
+ }).join("");
+ return '<div class="ve-row" role="group" aria-label="'+name+'"><div class="ve-spread"><div class="ve-label">'+bell(i,false)+'<b>'+name+'</b> '+label+'</div>'+
+ (mind&&g?button("echo-"+i,shared[i]?"Enviado":"Avisar eco","btn-ghost",shared[i]?"disabled":""):"")+'</div>'+
+ (msg?'<div class="ve-small">'+msg+'</div>':"")+
+ '<div class="ve-seq">'+cells+'</div>'+arc(show?g:0,e,i)+'</div>';
+}
+function edit(){
+ const solo=mode==="solo",mind=seat==="mente",title=mind?"Mente":"Alma";
+ if(cover){
+ board.innerHTML=gallery()+'<div class="ve-center">Turno de '+title+'</div><div class="ve-center">'+button("reveal","Soy "+title+" · Ver pistas","btn-primary")+'</div>';return;
+ }
+ let lead=solo?"Alma + bot":title;
+ let air=solo||mind?'<div class="ve-row"><div class="ve-label"><b>Respirar</b> '+(breath?"· Pulso "+breath:"· Elegí el hueco")+'</div><div class="ve-seq">'+nums.map(n=>button("air-"+n,String(n),"viz-tile",pressed(breath===n)+' aria-label="Respirar en el pulso '+n+'"')).join("")+'</div></div>':'<div class="ve-small">Respiración de Mente · '+(breath||"pendiente")+'</div>';
+ let hint=tip?"Fijá una campana. ¿Pueden sonar las otras dos sin pisarse entre sí?":"";
+ let help=feedback||hint||(mind?"● Golpe · ◇ Eco. Reservá el pulso que quede vacío.":solo?"Elegí tres golpes. La flecha va de golpe a eco.":"Elegí una muesca por campana y avisale a Mente.");
+ board.innerHTML='<div class="ve-spread"><b>'+lead+' · Ronda '+(level+1)+'</b>'+
+ (!solo?button("pass",mind?"Pasar a Alma":"Pasar a Mente","btn-primary"):button("hint",tip?"Ocultar pista":"Pedir pista","btn-ghost"))+'</div>'+
+ '<div class="ve-feedback" role="status">'+help+'</div>'+
+ names.map(row).join("")+air+
+ '<div class="ve-footer">'+(!solo&&!mind?button("slots",sent?"Opciones enviadas":"Avisar opciones","btn-ghost",sent?"disabled":""):'<span class="ve-small">'+(phase==="fix"?"Último intento":"Primer intento")+'</span>')+
+ button("play",phase==="fix"?"Tocar final":"Adelantar ensayo","btn-primary",full()?"":"disabled")+'</div>';
+}
+function play(final,t){
+ phase=final?"final":"test";passAt=t;lastBeat=-1;feedback="";cover=false;tip=false;
+ announce(final?"Último pase":"Ensayo");
+}
+function sequence(p){
+ return '<div class="ve-seq">'+nums.map(n=>{
+ const live=n<=p,o=events(n),bad=o.length>1;
+ const label=!live?"·":bad?"×":!o.length?"–":o[0].i===-1?"Aire":(o[0].kind==="eco"?"◇":"●")+names[o[0].i].charAt(0);
+ return '<div class="ve-beat" '+(live?"data-played ":"")+(live&&bad?"data-clash":"")+'><span class="'+(p===n?"ve-on":"ve-small")+'">'+n+'</span><span class="ve-tick"></span><span>'+label+'</span></div>';
+ }).join("")+'</div>';
+}
+function beat(n){
+ const a=events(n),bad=a.length>1,air=a.some(v=>v.i===-1);
+ const line=bad?"Choque en el "+n:!a.length?"Silencio":air?"Vera respira":(a[0].kind==="eco"?"Eco de ":"Golpe de ")+names[a[0].i];
+ board.innerHTML=gallery(a.map(v=>v.i))+'<div class="ve-sweep '+(bad?"ve-warn":"")+'">'+line+'</div>'+sequence(n)+
+ '<div class="ve-center ve-small">● Golpe · ◇ Eco · × Choque</div>';
+ a.forEach(v=>{if(v.i!==-1)ring(v.i,v.kind==="eco")});
+ if(bad){tone(162,.6,.105);tone(175,.6,.105)}
+ else if(air){tone(110,.23,.135);tone(92,.32,.105,false,.19)}
+}
+function finish(t){
+ clearInterval(interval);phase="end";const issue=error();won=!issue;
+ time(t,won?"Ronda lograda":"Ronda terminada");
+ el("leave").hidden=true;
+ const endLine=won?"«Ahí estoy»":issue;
+ board.innerHTML=gallery(won?[0,1,2]:[])+'<div class="ve-sweep">'+endLine+'</div>'+sequence(7)+
+ '<div class="ve-center ve-small">● Golpe · ◇ Eco · × Choque</div>'+
+ '<div class="ve-feedback">'+(won?"Vera respiró en el "+breath+". Los seis sonidos tienen su lugar.":"El eco se apagó. Podés probar otra combinación.")+'</div>'+
+ '<div class="ve-center">'+button("again",won?"Jugar la otra ronda":"Reintentar","btn-primary")+button("leave","Volver al inicio")+'</div>';
+ announce(endLine);
+ if(won){tone(392,.9,.08);tone(523,.95,.08,false,.14);tone(659,1,.06,false,.3)}
+}
+function tick(){
+ if(phase==="home"||phase==="end")return;
+ const t=now()-started;
+ if(phase==="plan"&&t>=36)play(false,36);
+ if(phase==="test"&&t>=passAt+7){
+ feedback=error();
+ if(!feedback){finish(passAt+7);return}
+ phase="fix";cover=mode==="duo";edit();announce(feedback);
+ }
+ if(phase==="fix"&&t>=53)play(true,53);
+ if(phase==="final"&&t>=passAt+7){finish(passAt+7);return}
+ if(phase==="test"||phase==="final"){
+ const n=Math.min(7,1+Math.floor(t-passAt));
+ if(n!==lastBeat){lastBeat=n;beat(n)}
+ time(t,(phase==="test"?"Ensayo":"Final")+" · "+n+" / 7");return;
+ }
+ const remaining=Math.ceil((phase==="plan"?36:53)-t);
+ time(t,(phase==="plan"?"Ensayo en ":"Final en ")+remaining+" s");
+}
+root.addEventListener("click",ev=>{
+ const b=ev.target.closest("button[data-act]");
+ if(!b||b.disabled)return;
+ const a=b.dataset.act;
+ if(a==="audio"){
+ audioOn=!audioOn;setSound();soundReady();if(audioOn)tone(523,.24,.08);return;
+ }
+ if(a==="leave"){home();return}
+ if(phase==="home"){
+ if(a==="start"){soundReady();begin();return}
+ if(a==="solo"||a==="duo")mode=a;
+ else if(a==="level0"||a==="level1")level=Number(a.slice(-1));
+ else return;
+ home();
+ }else if(phase==="end"){
+ if(a==="again"){if(won)level=1-level;soundReady();begin()}
+ return;
+ }else{
+ tick();if(phase!=="plan"&&phase!=="fix")return;
+ if(a==="pass"&&mode==="duo"){seat=seat==="alma"?"mente":"alma";cover=true;edit();return}
+ if(a==="reveal"){cover=false;edit();return}
+ if(cover)return;
+ if(a==="play"&&full()){
+ play(phase==="fix",now()-started);tick();return;
+ }
+ const parts=a.split("-"),i=Number(parts[1]),g=Number(parts[2]);
+ if(parts[0]==="hit"&&seat==="alma"&&levels[level].slots[i]?.includes(g)){
+ if(hit[i]!==g)shared[i]=false;
+ hit[i]=g;feedback="";ring(i);announce(names[i]+", golpe "+g+(mode==="solo"?", eco "+(g+levels[level].delta[i]):""));
+ }else if(parts[0]==="air"&&(seat==="mente"||mode==="solo")&&nums.includes(i)){
+ breath=i;feedback="";tone(130,.18,.09);announce("Respiración en "+i);
+ }else if(parts[0]==="echo"&&seat==="mente"&&hit[i]){
+ shared[i]=true;announce("Eco enviado a Alma");
+ }else if(a==="slots"&&seat==="alma"){sent=true;announce("Opciones enviadas a Mente")}
+ else if(a==="hint"&&mode==="solo"){tip=!tip;feedback=""}
+ else return;
+ edit();
+ }
+ if(ev.detail===0)board.querySelector('[data-act="'+a+'"]')?.focus({preventScroll:true});
+});
+home();
+})();
+</script>
+</div>
+</main>
+</body>
+</html>
